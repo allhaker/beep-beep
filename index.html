@@ -971,7 +971,27 @@ const SH_B='M-142,-25 C-157,-27 -160,-46 -156,-63 C-153,-77 -142,-83 -126,-85 C-
 const SH_C='M-138,-27 C-152,-29 -156,-50 -153,-70 C-152,-84 -146,-90 -133,-90 C-112,-91 -94,-89 -78,-93 C-52,-114 -26,-134 14,-134 C34,-134 46,-130 56,-120 L86,-91 C102,-87 116,-83 128,-81 C146,-76 156,-60 155,-45 C155,-32 148,-27 137,-27 Z';
 const WIN_A='M58,-94 L34,-125 Q27,-132 14,-132 C-18,-133 -49,-119 -72,-97 Q-74,-93 -66,-93 Z';
 const WIN_C='M75,-94 L48,-121 Q40,-128 23,-128 C-3,-128 -23,-117 -40,-99 Q-43,-95 -36,-95 Z';
-const COLOURS=['#e9495a','#ff8a3d','#f7ce46','#98d65a','#5fd1ad','#5cc4f2','#3d7ce0','#9a6ce4','#ff8cc2','#fbf9ff','#5d5a7d'];
+const COLOURS=['#e9495a','#ff8a3d','#f7ce46','#98d65a','#5fd1ad','#5cc4f2','#3d7ce0','#9a6ce4','#ff8cc2','#fbf9ff','#5d5a7d','#211f2a'];
+/* the last colour is all black: every colour of a vehicle, also chrome, stripes, wheels and windows, becomes a shade of black.
+   What stays: headlights, rear lights a little darker, flames, passengers and faces. */
+const BLACK=COLOURS.length, NIGHTBLACK={main:'#211f2a',dark:'#191720',s1:'#15131b',s2:'#2c2a37',pop:'#2c2a37',black:true};
+const STAYS=new Set(['#211f2a','#191720','#15131b','#2c2a37','#fae39c','#ffb04a','#fff3a8','#c58556','#f6cfa8']);
+function blacker(col){
+  if(typeof col!=='string'||col[0]!=='#')return col;
+  const c=col.toLowerCase(), a=c.length===9?c.slice(7):'', b=a?c.slice(0,7):c;
+  if(STAYS.has(b))return col;
+  if(b==='#ff5d73')return '#a63445';
+  if(b==='#d8f1fb')return '#3b3f52'+(a?'aa':''); /* tinted windows */
+  return mix('#0e0d13','#4a4757',Math.pow(luma(b),1.3))+a;
+}
+/* lets one picture be drawn through blacker(); g.plain=true switches it off for a face */
+function inBlack(g,p){
+  if(!p.black)return g;
+  for(const k of ['fillStyle','strokeStyle']){const d=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,k);
+    Object.defineProperty(g,k,{get(){return d.get.call(this);},set(v){d.set.call(this,this.plain?v:blacker(v));}});}
+  return g;
+}
+const inkOn=p=>p.black?'#8f8ba6':INK; /* a smile that shows on black too */
 
 /* parts shared by several cars */
 const seams=(g,d,col)=>line(g,d,col,2.5);
@@ -986,7 +1006,7 @@ const bar=(g,y,h,col)=>rect(g,-200,y,400,h,col);
 function teddy(g,x,y,p){ /* a passenger */
   const f='#c58556';
   circle(g,x-13,y-13,7.5,f);circle(g,x+11,y-14,7.5,f);circle(g,x,y,16,f);oval(g,x+5,y+5,9,7,'#f6cfa8');
-  circle(g,x-1,y-4,2.4,INK);circle(g,x+11,y-4,2.4,INK);circle(g,x+8,y+2,2.8,INK);
+  const was=g.plain;g.plain=true;circle(g,x-1,y-4,2.4,INK);circle(g,x+11,y-4,2.4,INK);circle(g,x+8,y+2,2.8,INK);g.plain=was;
   path(g,`M${x-11},${y+12} q10,9 22,1 l-2,9 q-10,5 -18,0 Z`,p.pop);path(g,`M${x-10},${y+14} q-20,2 -30,-8 l2,13 q14,8 28,3 Z`,p.pop);
 }
 const flame=p=>luma(p.main)<.62&&rgbOf(p.main)[0]>200?'#ffd23f':'#ff8a3d';
@@ -1114,7 +1134,7 @@ const CARS=[
  {id:'pickup',monster:true,orig:P0('#e9495a','#c13550','#ffd23f','#ffd23f','#ffd23f'),r:63,rx:-102,fx:102,h:232,
   body:'M-154,-108 L-154,-162 Q-154,-170 -146,-170 L-62,-170 L-52,-214 Q-48,-228 -34,-228 L36,-228 Q50,-228 58,-216 L88,-176 L140,-170 Q161,-166 161,-148 L161,-118 Q159,-108 148,-108 Z',
   stripes(g,p){path(g,'M170,-160 C118,-154 134,-146 72,-148 C104,-140 84,-134 30,-138 C68,-130 56,-122 4,-124 C40,-116 40,-112 24,-106 L170,-106 Z',flame(p));
-    path(g,'M170,-142 C130,-138 142,-134 100,-134 C122,-128 108,-124 70,-126 C96,-119 90,-114 68,-110 L170,-108 Z',p.main===flame(p)?'#fff':'#fff3a8');},
+    path(g,'M170,-142 C130,-138 142,-134 100,-134 C122,-128 108,-124 70,-126 C96,-119 90,-114 68,-110 L170,-108 Z',p.black?p.s2:p.main===flame(p)?'#fff':'#fff3a8');},
   top(g,p){line(g,'M-134,-170 L-130,-196 Q-128,-204 -118,-204 L-92,-204 Q-82,-204 -80,-196 L-76,-170',INK,9);for(const x of [-119,-91]){circle(g,x,-211,10,INK);lamp(g,x+1,-211,7);}
     path(g,'M-43,-216 L-4,-216 L-4,-178 L-51,-178 Z',GLASS);path(g,'M6,-216 L35,-216 Q43,-215 49,-208 L72,-178 L6,-178 Z',GLASS);sideGlint(g,'M42,-204 L54,-189');
     seams(g,'M-56,-170 L-56,-116 M76,-172 L78,-124',p.dark);handle(g,-44,-166);
@@ -1125,8 +1145,8 @@ const CARS=[
   stripes(g,p){path(g,'M-180,-126 Q-20,-152 180,-132 L180,-90 L-180,-90 Z',mix(p.main,'#ffffff',.42));
     for(const [x,y,r] of [[-132,-168,11],[-108,-188,7],[20,-178,9],[36,-160,6],[-2,-192,5]])circle(g,x,y,r,p.dark);},
   top(g,p){oval(g,-50,-172,36,28,INK);oval(g,-50,-172,31,23,GLASS);sideGlint(g,'M-40,-186 L-28,-174');
-    circle(g,126,-204,17,'#fff');circle(g,131,-202,9,INK);circle(g,134,-206,3.4,'#fff');
-    line(g,'M126,-167 Q150,-152 175,-171',INK,5);circle(g,165,-199,3.2,INK);oval(g,115,-180,11,7,'#ff9aae');
+    g.plain=true;circle(g,126,-204,17,'#fff');circle(g,131,-202,9,INK);circle(g,134,-206,3.4,'#fff');
+    line(g,'M126,-167 Q150,-152 175,-171',inkOn(p),5);g.plain=false;circle(g,165,-199,3.2,INK);oval(g,115,-180,11,7,'#ff9aae');
     line(g,'M70,-200 Q62,-168 76,-150',p.dark,3);}},
  {id:'bubble',monster:true,orig:P0('#ff8cc2','#e06aa4','#fff4fa','#fff4fa','#5cc4f2'),r:62,rx:-98,fx:100,h:250,
   body:'M-142,-108 C-162,-112 -166,-144 -156,-180 C-146,-218 -112,-232 -36,-232 C44,-232 104,-226 132,-200 C158,-178 166,-142 158,-118 C154,-108 144,-108 134,-108 Z',
@@ -1156,7 +1176,7 @@ const CARS=[
   top(g,p){
     for(let i=0;i<7;i++)box(g,-94+i*26,-138,16,22,8,GLASS);
     path(g,'M104,-150 C126,-144 140,-130 146,-116 L110,-116 Q102,-116 102,-124 Z',GLASS);sideGlint(g,'M118,-140 L130,-127');
-    line(g,'M128,-84 Q142,-74 153,-88',INK,4);circle(g,122,-94,6.5,'#ff9aae');
+    g.plain=true;line(g,'M128,-84 Q142,-74 153,-88',inkOn(p),4);g.plain=false;circle(g,122,-94,6.5,'#ff9aae');
     box(g,-22,-74,58,31,15,p.pop);box(g,22,-73,14,29,7,INK);box(g,-28,-66,10,15,4,INK);
     path(g,'M46,-96 L-8,-96 L-92,-56 Q-100,-48 -86,-47 L-56,-49 Z',mix(p.dark,INK,.14));path(g,'M46,-99 L-8,-99 L-92,-59 Q-94,-55 -84,-55 L-54,-57 Z',p.main);line(g,'M30,-94 L-54,-59',p.dark,3);
     path(g,'M-112,-140 L-142,-140 L-190,-126 Q-196,-120 -186,-119 L-160,-120 Z',p.pop);tailLamp(g,-196,-126,9,7);}},
@@ -1182,7 +1202,7 @@ const CARS=[
     for(let i=0;i<20;i++)box(g,-160+i*14,-170,8,12,4,'#9fd3ea');
     box(g,-196,-172,17,27,5,p.dark);box(g,-193,-169,11,21,3.5,p.main);box(g,122,-172,17,27,5,p.dark);box(g,125,-169,11,21,3.5,p.main);
     path(g,'M124,-214 C150,-207 167,-193 176,-176 L136,-176 Q124,-176 124,-187 Z',GLASS);sideGlint(g,'M146,-203 L162,-188');
-    line(g,'M158,-116 Q174,-104 187,-121',INK,4.5);circle(g,150,-126,8,'#ff9aae');
+    g.plain=true;line(g,'M158,-116 Q174,-104 187,-121',inkOn(p),4.5);g.plain=false;circle(g,150,-126,8,'#ff9aae');
     engine(g,46,-96,1.12,p.pop);engine(g,-62,-75,1.02,p.pop);
     path(g,'M82,-130 L2,-130 L-176,-80 Q-188,-70 -170,-68 L-126,-72 Z',mix(p.dark,INK,.16));path(g,'M82,-135 L2,-135 L-176,-85 Q-180,-78 -168,-78 L-124,-82 Z',p.main);line(g,'M52,-129 L-120,-87',p.dark,3.5);
     path(g,'M-166,-204 L-208,-204 L-272,-184 Q-282,-175 -268,-173 L-232,-176 Z',p.pop);tailLamp(g,-284,-184,11,9);}}
@@ -1194,11 +1214,12 @@ function legs2(g,m,yr,yf){const w=(m.lift||0)-m.r;line(g,`M${m.rx},${yr} V${w} M
 /* a wing seen from its tip */
 function wing(g,x0,x1,y,col,dark){path(g,`M${x0},${y} Q${x0+4},${y-6} ${x0+30},${y-9} L${x1-22},${y-13} Q${x1},${y-13} ${x1},${y-1} Q${x1},${y+9} ${x1-20},${y+9} L${x0+6},${y+5} Q${x0-3},${y+4} ${x0},${y} Z`,dark);path(g,`M${x0},${y-1} Q${x0+4},${y-7} ${x0+30},${y-10} L${x1-22},${y-14} Q${x1-2},${y-14} ${x1-1},${y-3} L${x0+6},${y+1} Z`,col);}
 /* a propeller seen from the side: its blades grow and shrink as it turns */
-const propSprite=p=>sprite(20,112,10,56,g=>{path(g,'M-4,0 C-8,-20 -7,-46 0,-52 C7,-46 6,-20 4,0 C8,20 7,46 0,52 C-7,46 -6,20 -4,0 Z',INK);circle(g,0,-46,4.5,p.pop);circle(g,0,46,4.5,p.pop);});
+const propSprite=p=>sprite(20,112,10,56,g=>{inBlack(g,p);path(g,'M-4,0 C-8,-20 -7,-46 0,-52 C7,-46 6,-20 4,0 C8,20 7,46 0,52 C-7,46 -6,20 -4,0 Z',INK);circle(g,0,-46,4.5,p.pop);circle(g,0,46,4.5,p.pop);});
 
 /* the chosen colour, with details that stay visible on it */
 function paintOf(i,c){
   if(!c)return CARS[i].orig;
+  if(c===BLACK)return NIGHTBLACK;
   const main=COLOURS[c-1], light=luma(main), [r,g,b]=rgbOf(main);
   return {main,dark:mix(main,INK,.18),s1:light<.42?'#fbf9ff':INK,s2:light>.72?'#ec5f7a':'#fff',pop:r>200&&g<160?'#ffd65a':main==='#5cc4f2'?'#ffd65a':'#ec5f7a'};
 }
@@ -1223,6 +1244,7 @@ function drawBody(g,m,p){
 function wheelSprite(m,p){
   const r=m.r, hub=m.popHub?p.pop:'#fff';
   return sprite(r*2+8,r*2+8,r+4,r+4,g=>{
+    inBlack(g,p);
     if(m.monster){ /* a big knobbly tyre */
       circle(g,0,0,r-6,INK);
       for(let i=0;i<14;i++){g.save();g.rotate(i*TAU/14);box(g,r-13,-8.5,15,17,5,INK);g.restore();}
@@ -1238,8 +1260,9 @@ function wheelSprite(m,p){
   });
 }
 /* a coil spring for the monster trucks, 46 high, stretched as the body bounces */
-function springSprite(col){
+function springSprite(col,p){
   return sprite(36,52,18,48,g=>{
+    inBlack(g,p);if(p.black)col='#8f8ba6';
     seg(g,0,0,0,-46,'#59527e',6);
     for(const [c,w] of [[INK,10],[col,5]]){g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(-9,-2);for(let i=1;i<=6;i++)g.lineTo(i&1?10:-10,-2-i*7);g.stroke();}
   });
@@ -1260,7 +1283,7 @@ function carArt(i,c,rim){
   let a=art.get(key);
   if(a)return a;
   const m=CARS[i],p=paintOf(i,c);
-  a={m,p,body:sprite(...(m.size||[410,285,205,270]),g=>drawBody(g,m,p)),wheel:wheelSprite(m,p),spring:m.monster?springSprite(p.pop==='#ec5f7a'?'#ffd23f':p.pop):null,prop:m.prop?propSprite(p):null,rim:null,halo:null};
+  a={m,p,body:sprite(...(m.size||[410,285,205,270]),g=>drawBody(inBlack(g,p),m,p)),wheel:wheelSprite(m,p),spring:m.monster?springSprite(p.pop==='#ec5f7a'?'#ffd23f':p.pop,p):null,prop:m.prop?propSprite(p):null,rim:null,halo:null};
   if(rim){a.rim=rimOf(a.body,3.1);a.halo=sprite(m.r*2+14,m.r*2+14,m.r+7,m.r+7,g=>circle(g,0,0,m.r+3.1,'#fff8ea'));}
   if(art.size>40){for(const [k,v] of art){freeArt(v);art.delete(k);if(art.size<=30)break;}}
   art.set(key,a);
@@ -2463,7 +2486,7 @@ function layout(){
     let ground,sc,dots,rowY,goR,cw,ch,arrowY,arrowX;
     if(port){
       ground=clamp(Math.min(H*.47,H-safeB-960),640,980);sc=Math.min((ground-(m.big?110:190))/tallness,W*(m.big?.94:.64)/(2*halfW),1.9);
-      const sp=2*dr+Math.max(16,dr*.45);
+      const sp=Math.min(2*dr+Math.max(16,dr*.45),(W-24-2*dr)/(n-7));
       dots=[...Array(n)].map((_,i)=>{const row=i<6?0:1,k=row?i-6:i,cnt=row?n-6:6;return[W/2+(k-(cnt-1)/2)*sp,ground+66+dr+row*sp];});
       const goY=dots[n-1][1]+dr+44+138;goR=138;
       cw=400;ch=250;rowY=goY+goR+46+ch/2;
@@ -3330,9 +3353,9 @@ function runTest(name){
   }
   if(name==='colours'){
     document.getElementById('bar').style.display='none';
-    (testPaint=()=>{view(K,0,0);const car=+opt('car',0),cw=W/3,ch=H/4;
+    (testPaint=()=>{view(K,0,0);const car=+opt('car',0),cw=W/3,ch=H/5;
       for(let c=0;c<=COLOURS.length;c++){const x=(c%3)*cw,y=((c/3)|0)*ch;
-        ctx.fillStyle=['#8fd0f0','#41366a','#f2ab80','#f3f7fd'][((c/3)|0)];ctx.fillRect(x,y,cw,ch);
+        ctx.fillStyle=['#8fd0f0','#41366a','#f2ab80','#f3f7fd','#8fd0f0'][((c/3)|0)];ctx.fillRect(x,y,cw,ch);
         ctx.fillStyle=(c/3|0)===1?'#cfc8ee':'#41366a';ctx.fillRect(x,y+ch-26,cw,26);
         drawCar(carArt(car,c,true),x+cw/2,y+ch-18,Math.min(cw*.8/340,ch/(CARS[car].h+40)),1,1,0,.3,0,0);}})();
     return;
