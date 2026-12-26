@@ -1191,7 +1191,7 @@ const CARS=[
     path(g,'M40,-80 L-30,-80 L-122,-50 Q-130,-42 -116,-41 L-72,-43 Z',mix(p.dark,INK,.14));path(g,'M40,-84 L-30,-84 L-122,-54 Q-124,-49 -114,-49 L-70,-51 Z',p.main);line(g,'M8,-79 L-74,-54',p.pop,5);
     box(g,112,-77,18,5,2.5,INK);roundel(g,-96,-91,14,p.pop);}},
  /* the giant: two rows of small windows, four engines (two on the near wing, two behind the belly). size: its own sprite */
- {id:'jumbo',plane:true,big:true,size:[500,360,295,340],lift:14,orig:P0('#fbf9ff','#d5d0ea','#7d5fd6','#7d5fd6','#7d5fd6'),r:27,rx:-112,fx:128,more:[-52],h:326,roof:238,cap:true,
+ {id:'jumbo',plane:true,big:true,front:192,back:286,shadow:250,size:[500,360,295,340],lift:14,orig:P0('#fbf9ff','#d5d0ea','#7d5fd6','#7d5fd6','#7d5fd6'),r:27,rx:-112,fx:128,more:[-52],h:326,roof:238,cap:true,
   body:'M-256,-206 C-226,-218 -190,-228 -140,-230 L96,-230 C150,-228 188,-188 190,-146 C190,-104 164,-74 112,-70 L-70,-70 C-130,-72 -206,-134 -256,-180 Q-268,-196 -256,-206 Z',
   under(g,p){legs2(g,this,-84,-76);line(g,`M${this.more[0]},-76 V${this.lift-this.r}`,INK,9);
     engine(g,92,-58,.86,mix(p.pop,INK,.3));engine(g,-4,-54,.82,mix(p.pop,INK,.3));
@@ -1205,8 +1205,22 @@ const CARS=[
     g.plain=true;line(g,'M158,-116 Q174,-104 187,-121',inkOn(p),4.5);g.plain=false;circle(g,150,-126,8,'#ff9aae');
     engine(g,46,-96,1.12,p.pop);engine(g,-62,-75,1.02,p.pop);
     path(g,'M82,-130 L2,-130 L-176,-80 Q-188,-70 -170,-68 L-126,-72 Z',mix(p.dark,INK,.16));path(g,'M82,-135 L2,-135 L-176,-85 Q-180,-78 -168,-78 L-124,-82 Z',p.main);line(g,'M52,-129 L-120,-87',p.dark,3.5);
-    path(g,'M-166,-204 L-208,-204 L-272,-184 Q-282,-175 -268,-173 L-232,-176 Z',p.pop);tailLamp(g,-284,-184,11,9);}}
+    path(g,'M-166,-204 L-208,-204 L-272,-184 Q-282,-175 -268,-173 L-232,-176 Z',p.pop);tailLamp(g,-284,-184,11,9);}},
+ /* the long one: the plane that stands at the airport (planeArt), 1.6 times as large, in the child's colours */
+ {id:'liner',plane:true,big:true,front:234,back:410,shadow:330,size:[662,322,420,304],lift:24,orig:P0('#fdfaff','#cfc9e6','#3d7ce0','#3d7ce0','#3d7ce0'),r:26,rx:-112,fx:150,more:[-54],h:290,roof:178,cap:true,
+  body:'M-316,-154 H182 Q232,-152 232,-104 Q232,-56 178,-54 H-312 Q-362,-58 -364,-106 Q-364,-152 -316,-154 Z',
+  under(g,p){legs2(g,this,-60,-60);line(g,`M${this.more[0]},-60 V${this.lift-this.r}`,INK,9);
+    scaled(g,()=>{poly(g,[-178,-82,-214,-166,-176,-166,-120,-90],p.pop,10);poly(g,[-30,-70,-92,-104,-66,-104,42,-74],mix(p.dark,INK,.12),8);});},
+  stripes(g,p){scaled(g,()=>{rect(g,-190,-100,380,70,p.main);path(g,'M-190,-60 H190 V-30 H-190 Z',p.dark);rect(g,-178,-56,352,8,p.pop);});},
+  top(g,p){scaled(g,()=>{
+    for(let x=-132;x<112;x+=28)circle(g,x,-74,8,p.main==='#5cc4f2'?'#e6f7fd':'#a9dcf2');
+    path(g,'M134,-86 Q166,-84 180,-68 L140,-68 Q132,-78 134,-86 Z','#4a3a68');line(g,'M150,-81 L160,-76','#ffffff88',2.5);
+    box(g,-22,-40,64,28,14,p.pop);circle(g,38,-26,12,'#4a3a68');circle(g,38,-26,6,'#7a6a9a');
+    poly(g,[-22,-62,-96,-3,-62,-3,56,-58],mix(p.main,p.dark,.45),9);line(g,'M-12,-54 L-66,-9',p.dark,2.5);
+    poly(g,[-184,-70,-212,-60,-176,-60],mix(p.dark,INK,.08),6);tailLamp(g,-216,-63,6,5);});}}
 ];
+/* the measures of the plane at the airport, made larger */
+function scaled(g,fn){g.save();g.translate(-66,0);g.scale(1.6,1.6);fn();g.restore();}
 /* a jet engine under a wing: x,y is its middle */
 function engine(g,x,y,k,col){g.save();g.translate(x,y);g.scale(k,k);box(g,-36,-9,14,18,5,INK);box(g,-28,-18,58,36,17,col);box(g,18,-17,16,34,8,INK);box(g,22,-11,8,22,4,'#8d86ad');box(g,-14,-12,24,5,2.5,'#ffffff66');g.restore();}
 /* the wheel legs of an aeroplane, from the belly down to the hubs */
@@ -2079,7 +2093,7 @@ function chooseCar(i,c){
   carI=(i+CARS.length)%CARS.length;colI=c===undefined?settings.col[carI]:c;
   settings.car=carI;settings.col[carI]=colI;
   const m=CARS[carI];
-  geo={mid:(m.rx+m.fx)/2*PS,half:(m.fx-m.rx)/2*PS,front:(m.big?192:m.monster?170:m.plane?160:156)*PS,back:(m.big?286:m.monster||m.plane?190:172)*PS};
+  geo={mid:(m.rx+m.fx)/2*PS,half:(m.fx-m.rx)/2*PS,front:(m.big?m.front:m.monster?170:m.plane?160:156)*PS,back:(m.big?m.back:m.monster||m.plane?190:172)*PS};
   mine=carArt(carI,colI,true);
   me.sus=me.susV=0;
 }
@@ -2482,7 +2496,7 @@ function layout(){
   const s44=23*CSS; /* half of a finger-sized target */
   const bx=safeL+Math.max(58,s44+14), by=safeT+Math.max(56,s44+12);
   if(mode==='cars'){
-    const port=tallMenu(), n=COLOURS.length+1, dr=Math.max(23,s44), m=CARS[carI], tallness=m.h+34, halfW=m.big?286:m.monster||m.plane?190:178;
+    const port=tallMenu(), n=COLOURS.length+1, dr=Math.max(23,s44), m=CARS[carI], tallness=m.h+34, halfW=m.big?(m.front+m.back)/2:m.monster||m.plane?190:178;
     let ground,sc,dots,rowY,goR,cw,ch,arrowY,arrowX;
     if(port){
       ground=clamp(Math.min(H*.47,H-safeB-960),640,980);sc=Math.min((ground-(m.big?110:190))/tallness,W*(m.big?.94:.64)/(2*halfW),1.9);
@@ -2749,8 +2763,8 @@ function drawFocus(){
   ring(u,INK,11,7);ring(u,'#fff',5,7);
 }
 function drawMenuCar(u_ground,sc){
-  const m=CARS[carI], ease=1-Math.pow(1-carIn,3), x=W/2-carDir*(1-ease)*(W/2+240*sc), roll=(1-ease)*(W/2+240*sc)*-carDir;
-  ctx.fillStyle='#1c114540';ctx.beginPath();ctx.ellipse(x,u_ground+5,(m.big?250:m.monster?185:168)*sc,11*sc,0,0,TAU);ctx.fill();
+  const m=CARS[carI], ease=1-Math.pow(1-carIn,3), x=W/2+(m.big?(m.back-m.front)/2*sc:0)-carDir*(1-ease)*(W/2+240*sc), roll=(1-ease)*(W/2+240*sc)*-carDir;
+  ctx.fillStyle='#1c114540';ctx.beginPath();ctx.ellipse(x,u_ground+5,(m.big?m.shadow:m.monster?185:168)*sc,11*sc,0,0,TAU);ctx.fill();
   const wiggle=Math.max(0,1-Math.abs(menuT-.75)*2.2), tilt=Math.sin(menuT*22)*wiggle*.045+Math.sin(wig*14)*wig*.07;
   const lift=hopY+Math.max(0,Math.sin(menuT*2.4))*(menuT>1.2?5:0);
   drawCar(mine,x,u_ground-lift,sc,1-sq*.8,1+sq,tilt,roll/sc/32,0,me.sus);
@@ -2919,7 +2933,7 @@ function drawMine(){
   let base=0, hidden=false;
   if(ob&&ob.type==='gap'){const g=gapGround(ob.kind,ob.w,carX+geo.mid-ob.x);if(g===null)hidden=true;else base=g;}
   else base=me.ground;
-  if(!hidden){const sh=Math.max(.45,1-(y-base)/400);ctx.fillStyle='#1c114544';ctx.beginPath();ctx.ellipse(carX+geo.mid*.4,gy_+4-base,(m.big?250:m.monster?185:170)*PS*sh,9*sh,0,0,TAU);ctx.fill();}
+  if(!hidden){const sh=Math.max(.45,1-(y-base)/400);ctx.fillStyle='#1c114544';ctx.beginPath();ctx.ellipse(carX+geo.mid*.4,gy_+4-base,(m.big?m.shadow:m.monster?185:170)*PS*sh,9*sh,0,0,TAU);ctx.fill();}
   if(trailK>0)for(let i=0;i<TRN;i++){const j=(trI-i+TRN)%TRN;if(trX[j]<-40)continue;ctx.globalAlpha=trailK*.85*(1-i/TRN);put(shared.bow,trX[j],trY[j]);}
   ctx.globalAlpha=1;
   const top=gy_-y-(m.roof||m.h*.93)*PS;
