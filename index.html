@@ -1169,10 +1169,28 @@ const CARS=[
     g.save();g.beginPath();g.rect(-20,-170,130,54);g.clip();teddy(g,30,-126,p);g.restore();
     path(g,'M-8,-119 C4,-146 32,-156 58,-148 C80,-140 94,-124 100,-106 L56,-114 L10,-120 Z',GLASS+'55');line(g,'M-8,-119 C4,-146 32,-156 58,-148 C80,-140 94,-124 100,-106',INK,4);sideGlint(g,'M64,-139 L78,-126');
     path(g,'M40,-80 L-30,-80 L-122,-50 Q-130,-42 -116,-41 L-72,-43 Z',mix(p.dark,INK,.14));path(g,'M40,-84 L-30,-84 L-122,-54 Q-124,-49 -114,-49 L-70,-51 Z',p.main);line(g,'M8,-79 L-74,-54',p.pop,5);
-    box(g,112,-77,18,5,2.5,INK);roundel(g,-96,-91,14,p.pop);}}
+    box(g,112,-77,18,5,2.5,INK);roundel(g,-96,-91,14,p.pop);}},
+ /* the giant: two rows of small windows, four engines (two on the near wing, two behind the belly). size: its own sprite */
+ {id:'jumbo',plane:true,big:true,size:[500,360,295,340],lift:14,orig:P0('#fbf9ff','#d5d0ea','#7d5fd6','#7d5fd6','#7d5fd6'),r:27,rx:-112,fx:128,more:[-52],h:326,roof:238,cap:true,
+  body:'M-256,-206 C-226,-218 -190,-228 -140,-230 L96,-230 C150,-228 188,-188 190,-146 C190,-104 164,-74 112,-70 L-70,-70 C-130,-72 -206,-134 -256,-180 Q-268,-196 -256,-206 Z',
+  under(g,p){legs2(g,this,-84,-76);line(g,`M${this.more[0]},-76 V${this.lift-this.r}`,INK,9);
+    engine(g,92,-58,.86,mix(p.pop,INK,.3));engine(g,-4,-54,.82,mix(p.pop,INK,.3));
+    path(g,'M-146,-224 L-198,-302 Q-206,-314 -222,-314 L-250,-314 Q-265,-314 -261,-298 L-236,-198 Z',p.pop);g.save();g.translate(-216,-268);starPath(g,21,'#fff');g.restore();},
+  stripes(g,p){rect(g,-300,-130,600,70,p.dark);rect(g,-300,-140,600,11,p.pop);},
+  top(g,p){
+    for(let i=0;i<20;i++)box(g,-178+i*14,-208,8,12,4,'#9fd3ea');
+    for(let i=0;i<20;i++)box(g,-160+i*14,-170,8,12,4,'#9fd3ea');
+    box(g,-196,-172,17,27,5,p.dark);box(g,-193,-169,11,21,3.5,p.main);box(g,122,-172,17,27,5,p.dark);box(g,125,-169,11,21,3.5,p.main);
+    path(g,'M124,-214 C150,-207 167,-193 176,-176 L136,-176 Q124,-176 124,-187 Z',GLASS);sideGlint(g,'M146,-203 L162,-188');
+    line(g,'M158,-116 Q174,-104 187,-121',INK,4.5);circle(g,150,-126,8,'#ff9aae');
+    engine(g,46,-96,1.12,p.pop);engine(g,-62,-75,1.02,p.pop);
+    path(g,'M82,-130 L2,-130 L-176,-80 Q-188,-70 -170,-68 L-126,-72 Z',mix(p.dark,INK,.16));path(g,'M82,-135 L2,-135 L-176,-85 Q-180,-78 -168,-78 L-124,-82 Z',p.main);line(g,'M52,-129 L-120,-87',p.dark,3.5);
+    path(g,'M-166,-204 L-208,-204 L-272,-184 Q-282,-175 -268,-173 L-232,-176 Z',p.pop);tailLamp(g,-284,-184,11,9);}}
 ];
+/* a jet engine under a wing: x,y is its middle */
+function engine(g,x,y,k,col){g.save();g.translate(x,y);g.scale(k,k);box(g,-36,-9,14,18,5,INK);box(g,-28,-18,58,36,17,col);box(g,18,-17,16,34,8,INK);box(g,22,-11,8,22,4,'#8d86ad');box(g,-14,-12,24,5,2.5,'#ffffff66');g.restore();}
 /* the wheel legs of an aeroplane, from the belly down to the hubs */
-function legs2(g,m,yr,yf){line(g,`M${m.rx},${yr} V${-m.r} M${m.fx},${yf} V${-m.r}`,INK,9);}
+function legs2(g,m,yr,yf){const w=(m.lift||0)-m.r;line(g,`M${m.rx},${yr} V${w} M${m.fx},${yf} V${w}`,INK,9);}
 /* a wing seen from its tip */
 function wing(g,x0,x1,y,col,dark){path(g,`M${x0},${y} Q${x0+4},${y-6} ${x0+30},${y-9} L${x1-22},${y-13} Q${x1},${y-13} ${x1},${y-1} Q${x1},${y+9} ${x1-20},${y+9} L${x0+6},${y+5} Q${x0-3},${y+4} ${x0},${y} Z`,dark);path(g,`M${x0},${y-1} Q${x0+4},${y-7} ${x0+30},${y-10} L${x1-22},${y-14} Q${x1-2},${y-14} ${x1-1},${y-3} L${x0+6},${y+1} Z`,col);}
 /* a propeller seen from the side: its blades grow and shrink as it turns */
@@ -1242,7 +1260,7 @@ function carArt(i,c,rim){
   let a=art.get(key);
   if(a)return a;
   const m=CARS[i],p=paintOf(i,c);
-  a={m,p,body:sprite(410,285,205,270,g=>drawBody(g,m,p)),wheel:wheelSprite(m,p),spring:m.monster?springSprite(p.pop==='#ec5f7a'?'#ffd23f':p.pop):null,prop:m.prop?propSprite(p):null,rim:null,halo:null};
+  a={m,p,body:sprite(...(m.size||[410,285,205,270]),g=>drawBody(g,m,p)),wheel:wheelSprite(m,p),spring:m.monster?springSprite(p.pop==='#ec5f7a'?'#ffd23f':p.pop):null,prop:m.prop?propSprite(p):null,rim:null,halo:null};
   if(rim){a.rim=rimOf(a.body,3.1);a.halo=sprite(m.r*2+14,m.r*2+14,m.r+7,m.r+7,g=>circle(g,0,0,m.r+3.1,'#fff8ea'));}
   if(art.size>40){for(const [k,v] of art){freeArt(v);art.delete(k);if(art.size<=30)break;}}
   art.set(key,a);
@@ -1253,7 +1271,7 @@ function clearArt(){for(const a of art.values())freeArt(a);art.clear();}
 /* x,y: the point on the road under the car's middle; tilt and squash turn around the body;
    sus lowers the body of a monster truck on its springs */
 function drawCar(a,x,y,sc,sx,sy,tilt,ang,shake,sus){
-  const m=a.m, mid=m.monster?110:m.plane?85:50;
+  const m=a.m, mid=m.monster?110:m.big?130:m.plane?85:50;
   ctx.save();ctx.translate(x,y);ctx.scale(sc,sc);
   ctx.translate(0,-mid);ctx.rotate(tilt);ctx.translate(0,mid);
   if(m.monster){
@@ -1265,8 +1283,9 @@ function drawCar(a,x,y,sc,sx,sy,tilt,ang,shake,sus){
     put(a.body,0,dy);
   }else{
     ctx.translate(0,-50);ctx.scale(sx,sy);ctx.translate(0,50);
-    if(a.rim){put(a.rim,0,shake||0);put(a.halo,m.rx,-m.r);put(a.halo,m.fx,-m.r);}
+    if(a.rim){put(a.rim,0,shake||0);put(a.halo,m.rx,-m.r);put(a.halo,m.fx,-m.r);if(m.more)for(const x of m.more)put(a.halo,x,-m.r);}
     put(a.body,0,shake||0);
+    if(m.more)for(const x of m.more){ctx.save();ctx.translate(x,-m.r);ctx.rotate(ang*32/m.r+1);put(a.wheel,0,0);ctx.restore();}
     if(a.prop){ /* turns calmly, over a soft disc */
       ctx.save();ctx.translate(m.prop[0],m.prop[1]+(shake||0));ctx.fillStyle='#ffffff55';ctx.beginPath();ctx.ellipse(0,0,7,50,0,0,TAU);ctx.fill();
       ctx.scale(1,Math.cos(clock*9));put(a.prop,0,0);ctx.restore();
@@ -2017,6 +2036,8 @@ function load(){
 }
 function save(){if(TEST)return;try{localStorage.setItem('beepbeep',JSON.stringify(settings));}catch(e){}}
 
+/* where the child's car drives; the giant plane needs room for its tail */
+const homeX=()=>CARS[carI].big?Math.min(geo.back+14,W*.42):W*.25;
 let mode='cars', scene=null, next=null, trans=null, nextIn='tunnel';
 let v=0, dist=0, t=0, clock=0, carX=300, ang=0, sq=0, sqv=0, wig=0;
 let carI=0, colI=0, geo={mid:0,half:100,front:178,back:194}, mine=null;
@@ -2035,7 +2056,7 @@ function chooseCar(i,c){
   carI=(i+CARS.length)%CARS.length;colI=c===undefined?settings.col[carI]:c;
   settings.car=carI;settings.col[carI]=colI;
   const m=CARS[carI];
-  geo={mid:(m.rx+m.fx)/2*PS,half:(m.fx-m.rx)/2*PS,front:(m.monster?170:m.plane?160:156)*PS,back:(m.monster||m.plane?190:172)*PS};
+  geo={mid:(m.rx+m.fx)/2*PS,half:(m.fx-m.rx)/2*PS,front:(m.big?192:m.monster?170:m.plane?160:156)*PS,back:(m.big?286:m.monster||m.plane?190:172)*PS};
   mine=carArt(carI,colI,true);
   me.sus=me.susV=0;
 }
@@ -2043,7 +2064,7 @@ function freeModel(f){ /* a friendly car unlike the child's and unlike the other
   const my=paintOf(carI,colI).main;
   let m,n=0;
   do{m=(Math.random()*CARS.length)|0;}
-  while(n++<60&&(m===carI||CARS[m].orig.main===my||friends.some(o=>o!==f&&(o.m===m||(CARS[m].monster&&o.m>=0&&CARS[o.m].monster)))));
+  while(n++<60&&(m===carI||CARS[m].orig.main===my||friends.some(o=>o!==f&&(o.m===m||((CARS[m].monster||CARS[m].big)&&o.m>=0&&(CARS[o.m].monster||CARS[o.m].big))))));
   return m;
 }
 
@@ -2070,7 +2091,7 @@ function swapWorld(){
 
 function dropThing(){if(ob&&ob.art)ob.art.forEach(free);ob=null;}
 function newRound(){
-  t=0;v=230;spacing=200;dropThing();arch=null;stars=0;hits=0;misses=0;hop.on=false;hop.clear=false;hopY=0;air=airV=balK=trailK=0;floating=false;trX.fill(-999);carX=W*.25;
+  t=0;v=230;spacing=200;dropThing();arch=null;stars=0;hits=0;misses=0;hop.on=false;hop.clear=false;hopY=0;air=airV=balK=trailK=0;floating=false;trX.fill(-999);carX=homeX();
   me.y=me.tilt=me.flip=me.sus=me.susV=me.ground=0;
   friends.forEach(f=>f.m=-1);
   friends.forEach((f,i)=>{f.m=freeModel(f);f.x=[W*.62,W*1.12,-260][i];f.v=[180,150,290][i];f.b=0;});
@@ -2341,7 +2362,7 @@ function update(dt){
     else if(!hop.clear){ if(v>LAZY)v=Math.max(LAZY,v-(v>TOP?200:32)*dt); else v=Math.min(LAZY,v+110*dt); }
     if(gapNear){const lo=ob.boost?200:225,hi=ob.boost?250:300;if(v<lo)v=Math.min(lo,v+260*dt);else if(v>hi)v=Math.max(hi,v-260*dt);} /* a jump is taken neither too slow nor too fast */
     if(ob&&ob.type==='tunnel'&&v<250)v=Math.min(250,v+150*dt);
-    carX+=(W*.25+(v-LAZY)*.14-carX)*Math.min(1,dt*2.5);
+    carX+=(homeX()+(v-LAZY)*.14-carX)*Math.min(1,dt*2.5);
     /* the surprise drive moves on to another place */
     if(settings.way==='surprise'){
       if(!next&&!trans&&legT>LEG&&t<ROUND-13&&!arch){next=surpriseWorld(scene.place);nextIn=legs%2?'tunnel':'dissolve';}
@@ -2382,7 +2403,7 @@ function update(dt){
       if(fadeT>1.6)mode='drive';
     }
   }
-  if(mode==='fade'&&fadeSwapped){ v=230;carX=W*.25;t=0; }
+  if(mode==='fade'&&fadeSwapped){ v=230;carX=homeX();t=0; }
   const dx=v*dt; dist+=dx; ang+=dx/(32*PS);
   /* the friendly cars */
   honkT-=dt;
@@ -2438,10 +2459,10 @@ function layout(){
   const s44=23*CSS; /* half of a finger-sized target */
   const bx=safeL+Math.max(58,s44+14), by=safeT+Math.max(56,s44+12);
   if(mode==='cars'){
-    const port=tallMenu(), n=COLOURS.length+1, dr=Math.max(23,s44), m=CARS[carI], tallness=m.h+34, halfW=m.monster||m.plane?190:178;
+    const port=tallMenu(), n=COLOURS.length+1, dr=Math.max(23,s44), m=CARS[carI], tallness=m.h+34, halfW=m.big?286:m.monster||m.plane?190:178;
     let ground,sc,dots,rowY,goR,cw,ch,arrowY,arrowX;
     if(port){
-      ground=clamp(Math.min(H*.47,H-safeB-960),640,980);sc=Math.min((ground-190)/tallness,W*.64/(2*halfW),1.9);
+      ground=clamp(Math.min(H*.47,H-safeB-960),640,980);sc=Math.min((ground-(m.big?110:190))/tallness,W*(m.big?.94:.64)/(2*halfW),1.9);
       const sp=2*dr+Math.max(16,dr*.45);
       dots=[...Array(n)].map((_,i)=>{const row=i<6?0:1,k=row?i-6:i,cnt=row?n-6:6;return[W/2+(k-(cnt-1)/2)*sp,ground+66+dr+row*sp];});
       const goY=dots[n-1][1]+dr+44+138;goR=138;
@@ -2454,7 +2475,7 @@ function layout(){
       const dy=rowY-ch/2-dr-14;
       const sp=Math.min(2*dr+22,(W-40-2*safeL-2*dr)/(n-1));
       dots=[...Array(n)].map((_,i)=>[W/2+(i-(n-1)/2)*sp,dy]);
-      ground=dy-dr-42;sc=Math.min((ground-92)/tallness,W*.46/(2*halfW),2.1);
+      ground=dy-dr-42;sc=Math.min((ground-(m.big?10:92))/tallness,W*(m.big?.62:.46)/(2*halfW),2.1);
       add('go',W/2,rowY,{r:goR});
       const off=goR+40+cw/2;add('surprise',W/2-off,rowY,{w:cw,h:ch});add('pick',W/2+off,rowY,{w:cw,h:ch});
     }
@@ -2706,7 +2727,7 @@ function drawFocus(){
 }
 function drawMenuCar(u_ground,sc){
   const m=CARS[carI], ease=1-Math.pow(1-carIn,3), x=W/2-carDir*(1-ease)*(W/2+240*sc), roll=(1-ease)*(W/2+240*sc)*-carDir;
-  ctx.fillStyle='#1c114540';ctx.beginPath();ctx.ellipse(x,u_ground+5,(m.monster?185:168)*sc,11*sc,0,0,TAU);ctx.fill();
+  ctx.fillStyle='#1c114540';ctx.beginPath();ctx.ellipse(x,u_ground+5,(m.big?250:m.monster?185:168)*sc,11*sc,0,0,TAU);ctx.fill();
   const wiggle=Math.max(0,1-Math.abs(menuT-.75)*2.2), tilt=Math.sin(menuT*22)*wiggle*.045+Math.sin(wig*14)*wig*.07;
   const lift=hopY+Math.max(0,Math.sin(menuT*2.4))*(menuT>1.2?5:0);
   drawCar(mine,x,u_ground-lift,sc,1-sq*.8,1+sq,tilt,roll/sc/32,0,me.sus);
@@ -2875,10 +2896,10 @@ function drawMine(){
   let base=0, hidden=false;
   if(ob&&ob.type==='gap'){const g=gapGround(ob.kind,ob.w,carX+geo.mid-ob.x);if(g===null)hidden=true;else base=g;}
   else base=me.ground;
-  if(!hidden){const sh=Math.max(.45,1-(y-base)/400);ctx.fillStyle='#1c114544';ctx.beginPath();ctx.ellipse(carX+geo.mid*.4,gy_+4-base,(m.monster?185:170)*PS*sh,9*sh,0,0,TAU);ctx.fill();}
+  if(!hidden){const sh=Math.max(.45,1-(y-base)/400);ctx.fillStyle='#1c114544';ctx.beginPath();ctx.ellipse(carX+geo.mid*.4,gy_+4-base,(m.big?250:m.monster?185:170)*PS*sh,9*sh,0,0,TAU);ctx.fill();}
   if(trailK>0)for(let i=0;i<TRN;i++){const j=(trI-i+TRN)%TRN;if(trX[j]<-40)continue;ctx.globalAlpha=trailK*.85*(1-i/TRN);put(shared.bow,trX[j],trY[j]);}
   ctx.globalAlpha=1;
-  const top=gy_-y-m.h*.93*PS;
+  const top=gy_-y-(m.roof||m.h*.93)*PS;
   if(balK>0)for(let i=0;i<3;i++){const k=balK*(1+Math.sin(Math.min(1,balK)*PI)*.12);putT(shared.bunch[i],carX-14*PS,top,-.42+(i*.36)+Math.sin(clock*1.7+i)*.05,k,k*(i===1?1.14:1));}
   if(!me.flip)headlights(carX+(m.fx+52)*PS,gy_-y-m.r*2*PS,me.tilt,1);
   drawCar(mine,carX,gy_-y,PS,1-sq*.8,1+sq,me.tilt+me.flip,ang,y>1||v<5?0:Math.sin(clock*13)*1.3,me.sus);
@@ -3033,7 +3054,7 @@ function boot(){
   buildShared();chooseCar(settings.car);
   if(settings.way==='pick')setScene(makeWorld(settings.place,settings.season,settings.time));
   else{timeI=1;setScene(surpriseWorld(null));}
-  flush();buildMenu();carX=W*.25;
+  flush();buildMenu();carX=homeX();
   menuArrive();carIn=1;menuT=2;
   if(!TEST){carIn=0;menuT=0;raf=requestAnimationFrame(frame);}
   else runTest(TEST);
