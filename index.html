@@ -1135,8 +1135,48 @@ const CARS=[
     path(g,'M-44,-236 a22,18 0 0 1 44,0 Z',p.pop);oval(g,-30,-247,5,4,'#ffffffaa');
     for(const [x,r] of [[-100,25],[-36,28],[34,28]]){circle(g,x,-186,r+5,INK);circle(g,x,-186,r,GLASS);sideGlint(g,`M${x+r*.2},${-186-r*.6} L${x+r*.6},${-186-r*.2}`);}
     path(g,'M80,-216 C114,-208 138,-190 148,-162 L82,-162 Z',GLASS);
-    lamp(g,148,-138,12);tailLamp(g,-162,-150,10,22);chrome(g,-166,-124,30,15);chrome(g,138,-124,32,15);}}
+    lamp(g,148,-138,12);tailLamp(g,-162,-150,10,22);chrome(g,-166,-124,30,15);chrome(g,138,-124,32,15);}},
+ /* ---- aeroplanes: they drive on their wheels and jump like the cars. prop: where the propeller turns ---- */
+ {id:'biplane',plane:true,orig:P0('#e9495a','#c13550','#fff6e2','#fff6e2','#ffd23f'),r:27,rx:-96,fx:66,h:212,cap:true,prop:[145,-98],
+  body:'M-158,-112 C-150,-122 -120,-122 -96,-122 L-20,-132 Q10,-138 40,-134 L100,-132 Q134,-128 136,-98 Q134,-66 100,-62 L20,-56 C-40,-56 -110,-84 -150,-96 Q-162,-102 -158,-112 Z',
+  under(g,p){legs2(g,this,-84,-64);
+    path(g,'M-100,-116 C-112,-150 -134,-178 -156,-180 Q-174,-180 -171,-160 L-158,-106 Z',p.pop);line(g,'M-128,-160 L-120,-124',mix(p.pop,INK,.2),3);
+    teddy(g,-10,-150,p);circle(g,1,-154,7.5,INK);circle(g,-11,-154,7.5,INK);circle(g,1,-154,5,GLASS);circle(g,-11,-154,5,GLASS);},
+  stripes(g,p){path(g,'M-200,-104 L140,-104 L140,-88 L-120,-88 Z',p.s1);rect(g,100,-150,60,110,p.pop);rect(g,95,-150,6,110,p.dark);},
+  top(g,p){
+    path(g,'M16,-134 L30,-156 Q36,-158 38,-152 L38,-134 Z',GLASS);
+    line(g,'M-44,-72 L-42,-192 M62,-72 L70,-192',INK,6);
+    wing(g,-66,84,-70,p.pop,mix(p.pop,INK,.2));wing(g,-62,96,-200,p.main,p.dark);
+    box(g,-178,-118,74,13,6.5,p.main);box(g,-176,-110,70,5,2.5,p.dark);
+    roundel(g,-66,-102,17,p.pop);circle(g,144,-98,11,INK);circle(g,144,-98,7,p.pop);}},
+ {id:'airliner',plane:true,orig:P0('#fbf9ff','#d5d0ea','#2f9fe0','#2f9fe0','#2f9fe0'),r:24,rx:-52,fx:104,h:228,cap:true,
+  body:'M-172,-142 C-150,-150 -120,-156 -80,-158 L84,-158 C126,-156 157,-128 158,-102 C158,-78 140,-58 100,-56 L-40,-56 C-90,-58 -140,-100 -172,-124 Q-182,-134 -172,-142 Z',
+  under(g,p){legs2(g,this,-62,-62);path(g,'M-88,-152 L-136,-220 Q-142,-228 -154,-228 L-174,-228 Q-184,-228 -181,-216 L-160,-140 Z',p.pop);g.save();g.translate(-146,-196);starPath(g,14,'#fff');g.restore();},
+  stripes(g,p){rect(g,-200,-86,400,40,p.dark);rect(g,-200,-94,400,9,p.pop);},
+  top(g,p){
+    for(let i=0;i<7;i++)box(g,-94+i*26,-138,16,22,8,GLASS);
+    path(g,'M104,-150 C126,-144 140,-130 146,-116 L110,-116 Q102,-116 102,-124 Z',GLASS);sideGlint(g,'M118,-140 L130,-127');
+    line(g,'M128,-84 Q142,-74 153,-88',INK,4);circle(g,122,-94,6.5,'#ff9aae');
+    box(g,-22,-74,58,31,15,p.pop);box(g,22,-73,14,29,7,INK);box(g,-28,-66,10,15,4,INK);
+    path(g,'M46,-96 L-8,-96 L-92,-56 Q-100,-48 -86,-47 L-56,-49 Z',mix(p.dark,INK,.14));path(g,'M46,-99 L-8,-99 L-92,-59 Q-94,-55 -84,-55 L-54,-57 Z',p.main);line(g,'M30,-94 L-54,-59',p.dark,3);
+    path(g,'M-112,-140 L-142,-140 L-190,-126 Q-196,-120 -186,-119 L-160,-120 Z',p.pop);tailLamp(g,-196,-126,9,7);}},
+ {id:'stunt',plane:true,orig:P0('#ff8a3d','#dd6a2c','#fff6e2','#fff6e2','#5cc4f2'),r:23,rx:-62,fx:92,h:180,popHub:true,
+  body:'M-150,-108 L-60,-116 C-30,-118 -10,-122 10,-122 L60,-116 C104,-110 142,-94 159,-80 Q162,-74 150,-70 C110,-58 60,-54 0,-54 L-140,-58 Q-154,-60 -155,-74 L-156,-96 Q-156,-106 -150,-108 Z',
+  under(g,p){legs2(g,this,-62,-62);path(g,'M-166,-100 C-184,-96 -194,-88 -200,-83 C-192,-76 -182,-70 -166,-66 Z','#ffb04a');path(g,'M-166,-93 C-178,-90 -184,-86 -188,-83 C-182,-78 -176,-75 -166,-73 Z','#fff3a8');
+    box(g,-170,-102,24,38,6,INK);path(g,'M-66,-112 L-116,-172 Q-122,-180 -134,-180 L-156,-180 Q-166,-180 -162,-170 L-138,-104 Z',p.pop);line(g,'M-146,-166 L-124,-166',mix(p.pop,'#ffffff',.6),7);},
+  stripes(g,p){rect(g,-200,-76,400,40,p.dark);path(g,'M-200,-88 L60,-92 Q120,-90 170,-76 L170,-70 Q100,-78 40,-78 L-200,-74 Z',p.s1);},
+  top(g,p){
+    g.save();g.beginPath();g.rect(-20,-170,130,54);g.clip();teddy(g,30,-126,p);g.restore();
+    path(g,'M-8,-119 C4,-146 32,-156 58,-148 C80,-140 94,-124 100,-106 L56,-114 L10,-120 Z',GLASS+'55');line(g,'M-8,-119 C4,-146 32,-156 58,-148 C80,-140 94,-124 100,-106',INK,4);sideGlint(g,'M64,-139 L78,-126');
+    path(g,'M40,-80 L-30,-80 L-122,-50 Q-130,-42 -116,-41 L-72,-43 Z',mix(p.dark,INK,.14));path(g,'M40,-84 L-30,-84 L-122,-54 Q-124,-49 -114,-49 L-70,-51 Z',p.main);line(g,'M8,-79 L-74,-54',p.pop,5);
+    box(g,112,-77,18,5,2.5,INK);roundel(g,-96,-91,14,p.pop);}}
 ];
+/* the wheel legs of an aeroplane, from the belly down to the hubs */
+function legs2(g,m,yr,yf){line(g,`M${m.rx},${yr} V${-m.r} M${m.fx},${yf} V${-m.r}`,INK,9);}
+/* a wing seen from its tip */
+function wing(g,x0,x1,y,col,dark){path(g,`M${x0},${y} Q${x0+4},${y-6} ${x0+30},${y-9} L${x1-22},${y-13} Q${x1},${y-13} ${x1},${y-1} Q${x1},${y+9} ${x1-20},${y+9} L${x0+6},${y+5} Q${x0-3},${y+4} ${x0},${y} Z`,dark);path(g,`M${x0},${y-1} Q${x0+4},${y-7} ${x0+30},${y-10} L${x1-22},${y-14} Q${x1-2},${y-14} ${x1-1},${y-3} L${x0+6},${y+1} Z`,col);}
+/* a propeller seen from the side: its blades grow and shrink as it turns */
+const propSprite=p=>sprite(20,112,10,56,g=>{path(g,'M-4,0 C-8,-20 -7,-46 0,-52 C7,-46 6,-20 4,0 C8,20 7,46 0,52 C-7,46 -6,20 -4,0 Z',INK);circle(g,0,-46,4.5,p.pop);circle(g,0,46,4.5,p.pop);});
 
 /* the chosen colour, with details that stay visible on it */
 function paintOf(i,c){
@@ -1151,12 +1191,12 @@ function drawBody(g,m,p){
   const outline=new Path2D(m.body);
   g.fillStyle=p.main;g.fill(outline);
   g.save();g.clip(outline);
-  if(m.monster)bar(g,-130,40,p.dark);else bar(g,-54,44,p.dark);
+  if(m.monster)bar(g,-130,40,p.dark);else if(m.plane)bar(g,-74,40,p.dark);else bar(g,-54,44,p.dark);
   if(m.stripes)m.stripes(g,p);
   g.restore();
   if(m.arches)m.arches(g,p);
   g.restore();
-  for(const x of [m.rx,m.fx]){g.fillStyle=INK;g.beginPath();g.arc(x,-m.r,m.r+(m.monster?7:5),PI,TAU);g.fill();} /* wheel wells */
+  if(!m.plane)for(const x of [m.rx,m.fx]){g.fillStyle=INK;g.beginPath();g.arc(x,-m.r,m.r+(m.monster?7:5),PI,TAU);g.fill();} /* wheel wells */
   up();
   if(m.over)m.over(g,p);
   m.top(g,p);
@@ -1202,18 +1242,18 @@ function carArt(i,c,rim){
   let a=art.get(key);
   if(a)return a;
   const m=CARS[i],p=paintOf(i,c);
-  a={m,p,body:sprite(410,285,205,270,g=>drawBody(g,m,p)),wheel:wheelSprite(m,p),spring:m.monster?springSprite(p.pop==='#ec5f7a'?'#ffd23f':p.pop):null,rim:null,halo:null};
+  a={m,p,body:sprite(410,285,205,270,g=>drawBody(g,m,p)),wheel:wheelSprite(m,p),spring:m.monster?springSprite(p.pop==='#ec5f7a'?'#ffd23f':p.pop):null,prop:m.prop?propSprite(p):null,rim:null,halo:null};
   if(rim){a.rim=rimOf(a.body,3.1);a.halo=sprite(m.r*2+14,m.r*2+14,m.r+7,m.r+7,g=>circle(g,0,0,m.r+3.1,'#fff8ea'));}
   if(art.size>40){for(const [k,v] of art){freeArt(v);art.delete(k);if(art.size<=30)break;}}
   art.set(key,a);
   return a;
 }
-function freeArt(a){free(a.body);free(a.wheel);free(a.spring);free(a.rim);free(a.halo);}
+function freeArt(a){free(a.body);free(a.wheel);free(a.spring);free(a.prop);free(a.rim);free(a.halo);}
 function clearArt(){for(const a of art.values())freeArt(a);art.clear();}
 /* x,y: the point on the road under the car's middle; tilt and squash turn around the body;
    sus lowers the body of a monster truck on its springs */
 function drawCar(a,x,y,sc,sx,sy,tilt,ang,shake,sus){
-  const m=a.m, mid=m.monster?110:50;
+  const m=a.m, mid=m.monster?110:m.plane?85:50;
   ctx.save();ctx.translate(x,y);ctx.scale(sc,sc);
   ctx.translate(0,-mid);ctx.rotate(tilt);ctx.translate(0,mid);
   if(m.monster){
@@ -1227,6 +1267,10 @@ function drawCar(a,x,y,sc,sx,sy,tilt,ang,shake,sus){
     ctx.translate(0,-50);ctx.scale(sx,sy);ctx.translate(0,50);
     if(a.rim){put(a.rim,0,shake||0);put(a.halo,m.rx,-m.r);put(a.halo,m.fx,-m.r);}
     put(a.body,0,shake||0);
+    if(a.prop){ /* turns calmly, over a soft disc */
+      ctx.save();ctx.translate(m.prop[0],m.prop[1]+(shake||0));ctx.fillStyle='#ffffff55';ctx.beginPath();ctx.ellipse(0,0,7,50,0,0,TAU);ctx.fill();
+      ctx.scale(1,Math.cos(clock*9));put(a.prop,0,0);ctx.restore();
+    }
   }
   for(let w=0;w<2;w++){
     ctx.save();ctx.translate(w?m.fx:m.rx,-m.r);ctx.rotate(ang*32/m.r);put(a.wheel,0,0);ctx.restore();
@@ -1991,7 +2035,7 @@ function chooseCar(i,c){
   carI=(i+CARS.length)%CARS.length;colI=c===undefined?settings.col[carI]:c;
   settings.car=carI;settings.col[carI]=colI;
   const m=CARS[carI];
-  geo={mid:(m.rx+m.fx)/2*PS,half:(m.fx-m.rx)/2*PS,front:(m.monster?170:156)*PS,back:(m.monster?190:172)*PS};
+  geo={mid:(m.rx+m.fx)/2*PS,half:(m.fx-m.rx)/2*PS,front:(m.monster?170:m.plane?160:156)*PS,back:(m.monster||m.plane?190:172)*PS};
   mine=carArt(carI,colI,true);
   me.sus=me.susV=0;
 }
@@ -2394,7 +2438,7 @@ function layout(){
   const s44=23*CSS; /* half of a finger-sized target */
   const bx=safeL+Math.max(58,s44+14), by=safeT+Math.max(56,s44+12);
   if(mode==='cars'){
-    const port=tallMenu(), n=COLOURS.length+1, dr=Math.max(23,s44), m=CARS[carI], tallness=m.h+34, halfW=m.monster?190:178;
+    const port=tallMenu(), n=COLOURS.length+1, dr=Math.max(23,s44), m=CARS[carI], tallness=m.h+34, halfW=m.monster||m.plane?190:178;
     let ground,sc,dots,rowY,goR,cw,ch,arrowY,arrowX;
     if(port){
       ground=clamp(Math.min(H*.47,H-safeB-960),640,980);sc=Math.min((ground-190)/tallness,W*.64/(2*halfW),1.9);
@@ -3259,7 +3303,7 @@ function runTest(name){
   if(name==='targets'){testSettings();targets();return;}
   if(name==='sheet'){
     document.getElementById('bar').style.display='none';
-    (testPaint=()=>{paintPlain();const cols=6,cw=W/cols,ch=H/3;
+    (testPaint=()=>{paintPlain();const cols=7,cw=W/cols,ch=H/3;
       CARS.forEach((m,i)=>{const x=(i%cols+.5)*cw,y=(((i/cols)|0)+1)*ch-34;ctx.fillStyle='#fff';ctx.fillRect(x-cw*.46,y,cw*.92,5);drawCar(carArt(i,+opt('col',0),false),x,y,cw*.94/360,1,1,0,.3,0,0);});})();
     return;
   }
